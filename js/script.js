@@ -11,6 +11,17 @@ let isRunning = false;
 // После задержки: создайте li, запишите text, добавьте li в steps.
 // Затем, если передан next, вызовите next().
 function runStep(text, next) {}
+function runStep(text, next) {
+  timerId = setTimeout(() => {
+  const item = document.createElement("li");
+  item.textContent = text;
+  steps.append(item);
+  status.textContent = text;
+  if (next) {
+   next();
+   }
+  }, 700);
+}
 
 // TODO 2. Свяжите три этапа вложенными callback-функциями:
 // «Заказ принят» → «Проверка выполнена» → «Заказ готов».
@@ -22,6 +33,24 @@ startButton.addEventListener("click", () => {
   steps.replaceChildren();
   status.textContent = "Выполняем заказ...";
 });
+runStep("Заказ принят", () => {
+    runStep("Проверка выполнена", () => {
+      runStep("Заказ готов", () => {
+        isRunning = false;
+        startButton.disabled = false;
+        status.textContent = "Все этапы завершены";
+      });
+    });
+  });
+
 
 // TODO 3. Отмените текущий таймер и верните интерфейс к началу.
 resetButton.addEventListener("click", () => {});
+resetButton.addEventListener("click", () => {
+  clearTimeout(timerId);
+  timerId = null;
+  isRunning = false;
+  steps.replaceChildren();
+  startButton.disabled = false;
+  status.textContent = "Ожидание нового заказа.";
+});
